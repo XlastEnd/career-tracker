@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>Career Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#faf9f6;--bg2:#f2f0eb;--bg3:#e8e5dd;
+--fg:#1a1a2e;--fg2:#4a4a5a;--fg3:#8a8a96;
+--accent:#0f6e56;--accent-light:#e1f5ee;--accent2:#534AB7;--accent2-light:#eeedfe;
+--amber:#854F0B;--amber-light:#faeeda;
+--coral:#993C1D;--coral-light:#faece7;
+--danger:#A32D2D;--danger-light:#fcebeb;
+--card:#fff;--card-border:#e8e5dd;
+--radius:14px;--radius-sm:10px;
+--font:'DM Sans',system-ui,sans-serif;
+--shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+--safe-b:env(safe-area-inset-bottom,0px);
+--safe-t:env(safe-area-inset-top,0px);
+--nav-h:60px;
+}
+@media(prefers-color-scheme:dark){:root{
+--bg:#121218;--bg2:#1c1c26;--bg3:#2a2a36;
+--fg:#e8e6e1;--fg2:#a8a6a0;--fg3:#6a6a72;
+--card:#1c1c26;--card-border:#2a2a36;
+--accent:#1D9E75;--accent-light:#0a2e22;--accent2:#7F77DD;--accent2-light:#1e1c38;
+--amber-light:#2a2010;--coral-light:#2a1810;--danger-light:#2a1414;
+--shadow:0 1px 3px rgba(0,0,0,0.2),0 4px 12px rgba(0,0,0,0.15);
+}}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px);overflow-x:hidden}
+.app-header{background:linear-gradient(135deg,#1a1a2e 0%,#0f6e56 100%);color:#fff;padding:calc(16px + var(--safe-t)) 20px 20px;position:relative;overflow:hidden}
+.app-header::after{content:'';position:absolute;top:-40%;right:-20%;width:280px;height:280px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%}
+.app-header h1{font-size:20px;font-weight:700;letter-spacing:-0.3px;margin-bottom:3px;position:relative;z-index:1}
+.app-header p{font-size:12px;opacity:0.85;position:relative;z-index:1;line-height:1.4}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--card-border);display:flex;justify-content:space-around;align-items:stretch;z-index:90;padding-bottom:var(--safe-b);height:calc(var(--nav-h) + var(--safe-b));box-shadow:0 -2px 12px rgba(0,0,0,0.06)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;cursor:pointer;font-size:10px;font-weight:500;color:var(--fg3);font-family:var(--font);padding:6px 2px;flex:1;min-height:var(--nav-h);transition:color 0.15s;position:relative}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:all 0.15s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn.active svg{stroke-width:2.2}
+.nav-btn::before{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--accent);border-radius:2px;transition:width 0.2s}
+.nav-btn.active::before{width:20px}
+.container{padding:14px}
+.panel{display:none;animation:fadeUp 0.2s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;font-weight:600;margin-bottom:10px;letter-spacing:-0.2px}
+.card h3{font-size:14px;font-weight:600;margin:14px 0 8px;color:var(--accent2)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.metric{background:var(--bg2);padding:12px 10px;border-radius:var(--radius-sm);text-align:center}
+.metric-label{font-size:10px;color:var(--fg3);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+.metric-value{font-size:22px;font-weight:700;color:var(--fg);letter-spacing:-0.5px}
+.metric-value.accent{color:var(--accent)}
+.progress-bar{background:var(--bg2);border-radius:6px;height:8px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width 0.4s ease}
+.narrative{font-size:14px;line-height:1.7}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:16px;margin:0 2px 3px 0;vertical-align:middle}
+.b-green{background:#EAF3DE;color:#3B6D11}
+.b-purple{background:var(--accent2-light);color:var(--accent2)}
+.b-amber{background:var(--amber-light);color:var(--amber)}
+.b-teal{background:var(--accent-light);color:var(--accent)}
+.b-coral{background:var(--coral-light);color:var(--coral)}
+.b-gray{background:var(--bg2);color:var(--fg3)}
+.timeline-item{padding:10px 14px;border-left:3px solid var(--bg3);margin-left:6px;position:relative}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:'';position:absolute;left:-8px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--fg3)}
+.timeline-item.done{border-left-color:var(--accent)}.timeline-item.done::before{background:var(--accent);border-color:var(--accent)}
+.timeline-item.active{border-left-color:#EF9F27}.timeline-item.active::before{background:#EF9F27;border-color:#EF9F27}
+.timeline-item h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.timeline-item p{font-size:12px;color:var(--fg2);line-height:1.5}
+.task{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid transparent;transition:background 0.1s;min-height:52px}
+.task:active{background:var(--bg2)}
+.task input[type=checkbox]{margin-top:2px;width:22px;height:22px;flex-shrink:0;accent-color:var(--accent);cursor:pointer}
+.task label{flex:1;cursor:pointer;font-size:14px;line-height:1.5}
+.task input:checked+label,.task input:checked+div label{text-decoration:line-through;color:var(--fg3)}
+.task .meta{font-size:12px;color:var(--fg3);margin-top:3px}
+.task .links{font-size:12px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.task .links a{color:var(--accent);text-decoration:none;padding:6px 12px;background:var(--accent-light);border-radius:16px;font-weight:500;display:inline-block;min-height:32px;line-height:20px}
+.task .links a:active{opacity:0.7}
+.task.custom-task{background:var(--bg2);border-radius:var(--radius-sm)}
+.delete-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:20px;padding:4px;opacity:0.5;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.delete-btn:active{opacity:1;background:var(--danger-light)}
+.add-row{display:flex;gap:8px;margin-top:12px}
+.add-row input{flex:1;padding:12px 14px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-family:var(--font);font-size:16px;background:var(--bg);color:var(--fg);min-height:48px}
+.add-row input:focus{outline:none;border-color:var(--accent)}
+.add-row input::placeholder{color:var(--fg3)}
+.btn{background:var(--fg);color:var(--bg);border:none;padding:12px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);min-height:48px;min-width:48px;transition:opacity 0.1s}
+.btn:active{opacity:0.8}
+.btn-secondary{background:var(--bg2);color:var(--fg)}
+.btn-danger{background:var(--danger-light);color:var(--danger)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.profile-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bg2);font-size:14px;gap:12px}
+.profile-row:last-child{border-bottom:none}
+.profile-row .label{color:var(--fg2);flex-shrink:0}
+.profile-row .value{font-weight:600;text-align:right;word-break:break-word}
+.role-card{background:var(--bg2);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:10px}
+.role-card h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.role-card .salary{font-weight:700;color:var(--accent);font-size:13px}
+.role-card p{font-size:13px;color:var(--fg2);margin-top:6px;line-height:1.5}
+.notes-area{width:100%;min-height:200px;padding:14px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-family:var(--font);font-size:16px;resize:vertical;background:var(--bg);color:var(--fg);line-height:1.6}
+.notes-area:focus{outline:none;border-color:var(--accent)}
+.notes-area::placeholder{color:var(--fg3)}
+.strength-item{padding:10px 0;border-bottom:1px solid var(--bg2);font-size:14px;line-height:1.6}
+.strength-item:last-child{border-bottom:none}
+.empty-state{color:var(--fg3);font-style:italic;font-size:13px;text-align:center;padding:24px 0}
+.rodthai-list{margin:10px 0 10px 20px;font-size:13px;line-height:2}
+.rodthai-highlight{font-size:13px;color:var(--accent);font-weight:600;margin-top:12px;padding:10px 14px;background:var(--accent-light);border-radius:var(--radius-sm);line-height:1.5}
+.toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 12px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;opacity:0;transition:all 0.3s;pointer-events:none;box-shadow:0 4px 16px rgba(15,110,86,0.35);z-index:100;font-family:var(--font);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:640px){
+.container{padding:20px;max-width:720px;margin:0 auto}
+.app-header{padding:28px 20px 24px;text-align:center}
+.app-header h1{font-size:24px}
+.summary-grid{grid-template-columns:repeat(4,1fr)}
+.card{padding:20px 22px}
+.bottom-nav{display:none}
+.top-tabs{display:flex;gap:4px;padding:6px;margin:16px auto 0;max-width:720px;background:var(--bg2);border-radius:var(--radius);justify-content:center}
+.top-tab{flex-shrink:0;padding:10px 18px;border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:var(--fg3);border-radius:var(--radius-sm);white-space:nowrap;font-family:var(--font);transition:all 0.15s}
+.top-tab.active{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.top-tab:hover:not(.active){background:var(--bg3)}
+body{padding-bottom:40px}
+.add-row input,.notes-area{font-size:14px}
+.toast{bottom:24px}
+}
+@media(max-width:639px){.top-tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="app-header"><h1>Career Tracker</h1><p>Equipment Engineer &#8594; Industrial Data / Process Intelligence Engineer</p></div>
+<div class="top-tabs">
+<button class="top-tab active" data-panel="overview">Overview</button>
+<button class="top-tab" data-panel="profile">Profile</button>
+<button class="top-tab" data-panel="learning">Learning</button>
+<button class="top-tab" data-panel="portfolio">Projects</button>
+<button class="top-tab" data-panel="targets">Targets</button>
+<button class="top-tab" data-panel="notes">Notes</button>
+</div>
+<div class="container">
+<div id="overview" class="panel active">
+<div class="card"><h2>Progress</h2>
+<div class="summary-grid">
+<div class="metric"><div class="metric-label">Overall</div><div class="metric-value accent" id="overall-pct">0%</div></div>
+<div class="metric"><div class="metric-label">Tasks</div><div class="metric-value" id="tasks-done">0/0</div></div>
+<div class="metric"><div class="metric-label">Month</div><div class="metric-value" id="current-month">M1</div></div>
+<div class="metric"><div class="metric-label">Target</div><div class="metric-value">&#3647;80K+</div></div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="overall-progress" style="width:0%"></div></div>
+</div>
+<div class="card"><h2>Your story</h2><p class="narrative">You are an <span class="badge b-purple">Equipment Engineer</span> with 3.5 years of semiconductor experience, a Mechatronics degree, and strong C++ skills from your <span class="badge b-teal">Rodthai robot</span> project (PID, sensor fusion, real-time embedded). You enjoy coding, teach it to others, and already bridge into data with <span class="badge b-amber">Power BI</span>. The plan: use your rare combo of domain + control systems + data skills to land a <strong>Process Intelligence / Industrial Data Engineer</strong> role.</p></div>
+<div class="card"><h2>6-month roadmap</h2>
+<div class="timeline-item" id="t-m1"><h4>M1 &#8212; SQL foundations</h4><p>SELECT, WHERE, GROUP BY, JOINs &#183; 1hr/day</p></div>
+<div class="timeline-item" id="t-m2"><h4>M2 &#8212; Python for data</h4><p>pandas, numpy, matplotlib &#183; Google Colab</p></div>
+<div class="timeline-item" id="t-m3"><h4>M3 &#8212; Project 1: Equipment Dashboard</h4><p>Upgrade Power BI with Python &#183; push to GitHub</p></div>
+<div class="timeline-item" id="t-m4"><h4>M4 &#8212; Project 2: Predictive Maintenance</h4><p>ML model predicting handler failures</p></div>
+<div class="timeline-item" id="t-m5"><h4>M5 &#8212; Resume + interview prep</h4><p>Rewrite CV &#183; practice SQL &amp; Python questions</p></div>
+<div class="timeline-item" id="t-m6"><h4>M6 &#8212; Start applying</h4><p>WD, Seagate, Hana, Bosch, KLA + remote SG roles</p></div>
+</div></div>
+<div id="profile" class="panel">
+<div class="card"><h2>Snapshot</h2>
+<div class="profile-row"><span class="label">Role</span><span class="value">Equipment Engineer @ UTAC Thai</span></div>
+<div class="profile-row"><span class="label">Experience</span><span class="value">3.5 years</span></div>
+<div class="profile-row"><span class="label">Domain</span><span class="value">IC Testing &#8212; RASCO 1K, 2K</span></div>
+<div class="profile-row"><span class="label">Education</span><span class="value">B.Eng Mechatronics</span></div>
+<div class="profile-row"><span class="label">Income now</span><span class="value">&#3647;503K/yr (~&#3647;42K/mo)</span></div>
+<div class="profile-row"><span class="label">Target Y1-2</span><span class="value">&#3647;70K&#8211;100K/mo</span></div>
+<div class="profile-row"><span class="label">Target Y3+</span><span class="value">&#3647;100K&#8211;150K+/mo</span></div>
+</div>
+<div class="card"><h2>Your strengths</h2>
+<div class="strength-item"><span class="badge b-teal">C++</span> Strong logic, taught peers, comfortable in code</div>
+<div class="strength-item"><span class="badge b-purple">Embedded Systems</span> Rodthai &#8212; PID, MPU6050, IR array, watchdog</div>
+<div class="strength-item"><span class="badge b-amber">Power BI + DB</span> Self-initiated handler performance dashboard</div>
+<div class="strength-item"><span class="badge b-coral">Semiconductor</span> IC testing flow, equipment behavior, fault patterns</div>
+<div class="strength-item"><span class="badge b-green">Self-learner</span> Taught yourself Power BI on the job</div>
+</div>
+<div class="card"><h2>Rodthai project &#8212; hidden weapon</h2>
+<p style="font-size:13px;color:var(--fg2)">4th-year autonomous robot &#183; Arduino Mega &#183; C++</p>
+<ul class="rodthai-list">
+<li>Real-time PID controller with anti-windup</li>
+<li>MPU6050 IMU sensor fusion + moving average filter</li>
+<li>17-pin IR sensor array for line detection</li>
+<li>State machine for system &amp; direction control</li>
+<li>Hardware watchdog timer (rare for student work)</li>
+</ul>
+<div class="rodthai-highlight">&#8594; Translates to: process control, predictive maintenance, sensor data analytics</div>
+</div></div>
+<div id="learning" class="panel">
+<div class="card"><h2>Learning plan</h2><div id="learning-tasks"></div>
+<div class="add-row"><input type="text" id="new-learning-task" placeholder="Add custom task..."><button class="btn" onclick="addCustomTask('learning')">+</button></div>
+</div></div>
+<div id="portfolio" class="panel">
+<div class="card"><h2>Project 1 &#8212; Equipment Health Dashboard</h2>
+<p style="font-size:13px;color:var(--fg2);margin-bottom:12px"><strong>Month 3</strong> &#183; "I extended my Power BI dashboard with a Python pipeline that computes health KPIs for IC test handlers."</p>
+<div id="proj1-tasks"></div>
+<h3>Tech stack</h3><div><span class="badge b-teal">Python (pandas)</span><span class="badge b-purple">SQL</span><span class="badge b-amber">Power BI</span><span class="badge b-gray">GitHub</span></div>
+</div>
+<div class="card"><h2>Project 2 &#8212; Predictive Maintenance</h2>
+<p style="font-size:13px;color:var(--fg2);margin-bottom:12px"><strong>Month 4</strong> &#183; "I built a model that predicts handler failure 24h in advance using historical fault logs."</p>
+<div id="proj2-tasks"></div>
+<h3>Tech stack</h3><div><span class="badge b-teal">scikit-learn</span><span class="badge b-purple">pandas, matplotlib</span><span class="badge b-amber">Jupyter / Colab</span><span class="badge b-coral">Domain expertise</span></div>
+</div>
+<div class="card"><h2>Bonus &#8212; Rodthai writeup</h2>
+<p style="font-size:13px;color:var(--fg2);margin-bottom:12px">Document your C++ robot on GitHub. Free proof of control-systems skills.</p>
+<div id="proj3-tasks"></div>
+</div></div>
+<div id="targets" class="panel">
+<div class="card"><h2>Thailand companies</h2>
+<div class="role-card"><h4>Western Digital</h4><div class="salary">&#3647;80K &#8211; &#3647;130K / mo</div><p>Mfg Intelligence &#183; Process Data &#183; APC Engineer</p></div>
+<div class="role-card"><h4>Seagate Technology</h4><div class="salary">&#3647;70K &#8211; &#3647;120K / mo</div><p>Yield engineering &#183; equipment data analytics</p></div>
+<div class="role-card"><h4>Hana Microelectronics</h4><div class="salary">&#3647;60K &#8211; &#3647;110K / mo</div><p>Process &amp; equipment engineers with data skills</p></div>
+<div class="role-card"><h4>Bosch / Continental</h4><div class="salary">&#3647;70K &#8211; &#3647;130K / mo</div><p>Smart factory / Industry 4.0 engineer</p></div>
+<div class="role-card"><h4>KLA / Applied Materials</h4><div class="salary">&#3647;100K &#8211; &#3647;180K / mo</div><p>Equipment intelligence &#183; software engineer &#183; 2-3 years</p></div>
+</div>
+<div class="card"><h2>Remote (SG-based)</h2>
+<div class="role-card"><h4>SG semiconductor companies</h4><div class="salary">SGD 5K &#8211; 9K / mo (~&#3647;130K &#8211; &#3647;240K)</div><p>GlobalFoundries, Micron, UMC &#183; many hire remotely from Thailand</p></div>
+</div>
+<div class="card"><h2>Application tracker</h2><div id="applications"></div>
+<div class="add-row"><input type="text" id="new-application" placeholder="Company / role applied..."><button class="btn" onclick="addApplication()">+</button></div>
+</div></div>
+<div id="notes" class="panel">
+<div class="card"><h2>Reflections &amp; ideas</h2>
+<p style="font-size:12px;color:var(--fg3);margin-bottom:8px">What you learned, project ideas, doubts, wins. Auto-saves.</p>
+<textarea id="notes-text" class="notes-area" placeholder="What's on my mind today..."></textarea>
+</div>
+<div class="card"><h2>Data</h2>
+<p style="font-size:13px;color:var(--fg2);margin-bottom:12px">Progress saves automatically in this browser.</p>
+<div class="btn-row"><button class="btn btn-secondary" onclick="exportData()">Export backup</button><button class="btn btn-danger" onclick="resetData()">Reset all</button></div>
+</div></div>
+</div>
+<nav class="bottom-nav">
+<button class="nav-btn active" data-panel="overview" aria-label="Overview">
+<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span>
+</button>
+<button class="nav-btn" data-panel="profile" aria-label="Profile">
+<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span>
+</button>
+<button class="nav-btn" data-panel="learning" aria-label="Learning">
+<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>Learn</span>
+</button>
+<button class="nav-btn" data-panel="portfolio" aria-label="Projects">
+<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg><span>Projects</span>
+</button>
+<button class="nav-btn" data-panel="targets" aria-label="Targets">
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Targets</span>
+</button>
+<button class="nav-btn" data-panel="notes" aria-label="Notes">
+<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Notes</span>
+</button>
+</nav>
+<div class="toast" id="toast">Saved</div>
+<script>
+const TASKS={learning:[
+{id:'l-w1',text:'SELECT, WHERE, ORDER BY, LIMIT',meta:'SQL foundations \u00b7 1hr/day',month:1,links:[{n:'SQLiteOnline',u:'https://sqliteonline.com'},{n:'W3Schools',u:'https://www.w3schools.com/sql/'}]},
+{id:'l-w2',text:'GROUP BY, COUNT, SUM, AVG',meta:'SQL aggregations',month:1,links:[{n:'Kaggle SQL',u:'https://www.kaggle.com/learn/intro-to-sql'}]},
+{id:'l-w3',text:'INNER JOIN, LEFT JOIN',meta:'Most important week!',month:1,links:[{n:'Visual JOIN',u:'https://joins.spathon.com/'}]},
+{id:'l-w4',text:'Subqueries, CASE WHEN, CTEs',meta:'Advanced SQL',month:1,links:[{n:'LeetCode SQL 50',u:'https://leetcode.com/studyplan/top-sql-50/'}]},
+{id:'l-w5',text:'Python basics: variables, lists, dicts, functions',meta:'Python foundations',month:2,links:[{n:'Google Colab',u:'https://colab.research.google.com'}]},
+{id:'l-w6',text:'pandas \u2014 DataFrames, filtering, groupby',meta:'Data manipulation',month:2,links:[{n:'Kaggle Pandas',u:'https://www.kaggle.com/learn/pandas'}]},
+{id:'l-w7',text:'matplotlib & seaborn plotting',meta:'Data visualization',month:2,links:[{n:'Kaggle Viz',u:'https://www.kaggle.com/learn/data-visualization'}]},
+{id:'l-w8',text:'numpy basics + working with CSV/Excel',meta:'Real data handling',month:2},
+{id:'l-w9',text:'Intro to scikit-learn',meta:'ML fundamentals',month:3,links:[{n:'sklearn docs',u:'https://scikit-learn.org/stable/tutorial/index.html'}]},
+{id:'l-w10',text:'Classification \u2014 train/test split, accuracy',meta:'Predictive modeling',month:3},
+{id:'l-w11',text:'Set up GitHub + first commit',meta:'Portfolio essential',month:3,links:[{n:'GitHub',u:'https://github.com'}]},
+{id:'l-w12',text:'Practice 20+ SQL interview questions',meta:'Interview prep',month:5,links:[{n:'LeetCode SQL',u:'https://leetcode.com/problemset/database/'}]}
+],proj1:[
+{id:'p1-1',text:'Document existing Power BI dashboard'},{id:'p1-2',text:'Extract data via SQL queries (not GUI)'},
+{id:'p1-3',text:'Write Python script to pull handler data'},{id:'p1-4',text:'Compute KPIs: uptime %, MTBF, error rate'},
+{id:'p1-5',text:'Add anomaly detection (rolling z-score)'},{id:'p1-6',text:'Write README with problem, solution, results'},
+{id:'p1-7',text:'Push to GitHub (sanitize confidential data)'},{id:'p1-8',text:'Post project summary on LinkedIn'}
+],proj2:[
+{id:'p2-1',text:'Define prediction: "will handler X fail in 24h?"'},{id:'p2-2',text:'Gather historical fault logs (anonymized)'},
+{id:'p2-3',text:'Feature engineering: rolling avg, lag, time-of-day'},{id:'p2-4',text:'Try logistic regression baseline'},
+{id:'p2-5',text:'Try Random Forest + XGBoost, compare'},{id:'p2-6',text:'Evaluate with precision/recall'},
+{id:'p2-7',text:'Write Jupyter notebook walkthrough'},{id:'p2-8',text:'Publish to GitHub with README + plots'}
+],proj3:[
+{id:'p3-1',text:'Create repo "Rodthai-Autonomous-Robot"'},{id:'p3-2',text:'Upload all 3 versions (V1, V2, V3)'},
+{id:'p3-3',text:'Write README: hardware, control arch, PID'},{id:'p3-4',text:'Add system block diagram'},
+{id:'p3-5',text:'Add demo video or photos'},{id:'p3-6',text:'Pin to top of GitHub profile'}
+]};
+let S={progress:{},custom:{learning:[]},apps:[],notes:''};
+function toast(m){const e=document.getElementById('toast');e.textContent=m||'Saved';e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1200)}
+async function load(){
+try{const r=await window.storage.get('career-v3');if(r&&r.value)S={...S,...JSON.parse(r.value)}}catch(e){}
+try{const o=await window.storage.get('career-v2');if(o&&o.value){const d=JSON.parse(o.value);if(!S.progress||Object.keys(S.progress).length===0){S={...S,...d};await window.storage.set('career-v3',JSON.stringify(S))}}}catch(e){}
+render()}
+async function save(){try{await window.storage.set('career-v3',JSON.stringify(S));toast()}catch(e){}}
+function renderTasks(id,tasks,cat){const c=document.getElementById(id);c.innerHTML='';
+tasks.forEach(t=>{const ch=S.progress[t.id]?'checked':'';const mb=t.month?'<span class="badge b-purple">M'+t.month+'</span> ':'';
+const lk=t.links?'<div class="links">'+t.links.map(l=>'<a href="'+l.u+'" target="_blank" rel="noopener">'+l.n+'</a>').join('')+'</div>':'';
+c.innerHTML+='<div class="task"><input type="checkbox" id="'+t.id+'" '+ch+' onchange="toggle(\''+t.id+'\')"><div style="flex:1"><label for="'+t.id+'">'+mb+t.text+'</label>'+(t.meta?'<div class="meta">'+t.meta+'</div>':'')+lk+'</div></div>'});
+if(cat&&S.custom[cat])S.custom[cat].forEach(t=>{const ch=S.progress[t.id]?'checked':'';
+c.innerHTML+='<div class="task custom-task"><input type="checkbox" id="'+t.id+'" '+ch+' onchange="toggle(\''+t.id+'\')"><label for="'+t.id+'">'+t.text+'</label><button class="delete-btn" onclick="delC(\''+cat+'\',\''+t.id+'\')">&#215;</button></div>'})}
+function renderApps(){const c=document.getElementById('applications');
+if(!S.apps.length){c.innerHTML='<div class="empty-state">No applications yet &#8212; add when you start applying!</div>';return}
+c.innerHTML=S.apps.map(a=>'<div class="task custom-task"><input type="checkbox" id="'+a.id+'" '+(S.progress[a.id]?'checked':'')+' onchange="toggle(\''+a.id+'\')"><div style="flex:1"><label for="'+a.id+'">'+a.text+'</label><div class="meta">'+a.date+'</div></div><button class="delete-btn" onclick="delA(\''+a.id+'\')">&#215;</button></div>').join('')}
+function updateOverview(){const all=[...TASKS.learning,...TASKS.proj1,...TASKS.proj2,...TASKS.proj3,...(S.custom.learning||[])];
+const total=all.length,done=all.filter(t=>S.progress[t.id]).length;const pct=total?Math.round(done/total*100):0;
+document.getElementById('overall-pct').textContent=pct+'%';document.getElementById('tasks-done').textContent=done+'/'+total;
+document.getElementById('overall-progress').style.width=pct+'%';
+const m1=TASKS.learning.filter(t=>t.month===1).every(t=>S.progress[t.id]);const m2=TASKS.learning.filter(t=>t.month===2).every(t=>S.progress[t.id]);
+const m3=TASKS.proj1.every(t=>S.progress[t.id]);const m4=TASKS.proj2.every(t=>S.progress[t.id]);
+let cm='M1';if(m1)cm='M2';if(m2)cm='M3';if(m3)cm='M4';if(m4)cm='M5';document.getElementById('current-month').textContent=cm;
+['t-m1','t-m2','t-m3','t-m4','t-m5','t-m6'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('done','active')});
+const tl=[m1,m2,m3,m4,false,false];for(let i=0;i<6;i++){const el=document.getElementById('t-m'+(i+1));if(!el)continue;if(tl[i])el.classList.add('done');else if(i===0||tl[i-1]){el.classList.add('active');break}}}
+function render(){renderTasks('learning-tasks',TASKS.learning,'learning');renderTasks('proj1-tasks',TASKS.proj1);renderTasks('proj2-tasks',TASKS.proj2);renderTasks('proj3-tasks',TASKS.proj3);renderApps();document.getElementById('notes-text').value=S.notes||'';updateOverview()}
+function toggle(id){S.progress[id]=!S.progress[id];save();updateOverview()}
+function addCustomTask(cat){const inp=document.getElementById('new-'+cat+'-task');const txt=inp.value.trim();if(!txt)return;if(!S.custom[cat])S.custom[cat]=[];S.custom[cat].push({id:'c-'+Date.now(),text:txt});inp.value='';save();render()}
+function delC(cat,id){S.custom[cat]=S.custom[cat].filter(t=>t.id!==id);delete S.progress[id];save();render()}
+function addApplication(){const inp=document.getElementById('new-application');const txt=inp.value.trim();if(!txt)return;const d=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});S.apps.push({id:'a-'+Date.now(),text:txt,date:d});inp.value='';save();renderApps()}
+function delA(id){S.apps=S.apps.filter(a=>a.id!==id);delete S.progress[id];save();renderApps()}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='career-tracker-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(u)}
+function resetData(){if(!confirm('Reset ALL progress? Cannot undo.'))return;S={progress:{},custom:{learning:[]},apps:[],notes:''};save();render()}
+function switchPanel(p){document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.nav-btn,.top-tab').forEach(el=>el.classList.remove('active'));document.getElementById(p).classList.add('active');document.querySelectorAll('[data-panel="'+p+'"]').forEach(b=>b.classList.add('active'));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav-btn,.top-tab').forEach(b=>{b.addEventListener('click',()=>switchPanel(b.dataset.panel))});
+let nt;document.getElementById('notes-text').addEventListener('input',e=>{S.notes=e.target.value;clearTimeout(nt);nt=setTimeout(save,600)});
+['new-learning-task','new-application'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(id==='new-learning-task')addCustomTask('learning');else addApplication()}})});
+load();
+</script>
+</body>
+</html>
